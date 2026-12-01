@@ -10,7 +10,7 @@
 - **Resumable generations** — if the connection drops mid-generation the request is resumed with the server (no lost or duplicated text); if the server can no longer resume, the request is restarted or re-run locally.
 
 ### Added
-- **Command-line agent (`llamatik`) and ACP agent (`llamatik-acp`)** — the same agent now runs outside the IDE, on a local GGUF model or a Llamatik server: in a terminal, or inside any Agent Client Protocol editor (Zed, JetBrains, Neovim…). Edits and commands are always confirmed. See `Documentation/command-line-and-acp.md`.
+- **Command-line agent (`llamatik`) and ACP agent (`llamatik-acp`)** — the same agent now runs outside the IDE, on a local GGUF model or a Llamatik server: in a terminal, or inside any Agent Client Protocol editor (Zed, JetBrains, Neovim…). Edits and commands are always confirmed. Developed in https://github.com/llamatik/Llamatik-Coding-Agent (see its `docs/command-line-and-acp.md`).
 
 ### Fixed
 - **Command-only tasks keep their answer** — "run the tests" ran the command but showed a generic "completed without a file change" instead of the model's answer.
