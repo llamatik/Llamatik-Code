@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2026.2.0] - 2026-12-01
 
 ### Added
 - **Scan the network for Llamatik servers** — Settings → Llamatik Server → *Scan network* lists the devices that have *Share this device* on (like the Llamatik app); select one to connect. The CLI has `--discover`. Discovery listens on the real LAN interface instead of whichever one the mDNS library picks, which on machines with VPN/tunnel interfaces found nothing.
@@ -8,8 +8,6 @@
 - **Connection banner** in the tool window shows which server is serving requests, and a warning when the connection is interrupted or lost.
 - **Automatic fallback and recovery** — when the server becomes unreachable the plugin switches back to the local model (configurable) and returns to the server by itself once it answers again.
 - **Resumable generations** — if the connection drops mid-generation the request is resumed with the server (no lost or duplicated text); if the server can no longer resume, the request is restarted or re-run locally.
-
-### Added
 - **Command-line agent (`llamatik`) and ACP agent (`llamatik-acp`)** — the same agent now runs outside the IDE, on a local GGUF model or a Llamatik server: in a terminal, or inside any Agent Client Protocol editor (Zed, JetBrains, Neovim…). Edits and commands are always confirmed. Developed in https://github.com/llamatik/Llamatik-Coding-Agent (see its `docs/command-line-and-acp.md`).
 
 ### Fixed
@@ -25,6 +23,7 @@
 
 ### Changed
 - Llamatik library updated to 2.5.0, which handles CPUs without AVX2/FMA/F16C itself (the plugin no longer carries its own check). The IDE, the CLI and the ACP agent now share one local inference engine and one server client instead of each having a copy.
+- The agent now lives in the published libraries `com.llamatik:agent-core` and `com.llamatik:agent-backends` (1.0.0, from the [Llamatik Coding Agent](https://github.com/llamatik/Llamatik-Coding-Agent) repo) instead of inside the plugin. `AgentOrchestrator` is a thin wrapper around the shared agent loop; behavior and the UI are unchanged. The plugin keeps using the IDE's own Gson.
 
 ## [1.7.0] - 2026-05-27
 

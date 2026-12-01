@@ -23,7 +23,7 @@ plugins {
 }
 
 group = "com.llamatik.teammate"
-version = "2026.1.1"
+version = "2026.2.0"
 
 // Version of the published com.llamatik:agent-core and agent-backends libraries.
 val agentVersion = "1.0.0"
@@ -74,6 +74,40 @@ intellijPlatform {
             sinceBuild = "252"
         }
         changeNotes = """
+            <h2>2026.2.0 — Llamatik Server, Shared Agent Core &amp; Agent Fixes</h2>
+
+            <h3>Llamatik Server</h3>
+            <ul>
+                <li><b>Connect to a Llamatik server</b> — new <b>Settings → Tools → Llamatik Code → Llamatik Server</b> page. Agent and chat can run on a server (e.g. the Llamatik app with <i>Share this device</i> on) instead of the local model, with per-device approval and the server's loaded model and capabilities (text / vision / image / audio).</li>
+                <li><b>Scan the network</b> — lists the devices sharing a model; select one to connect. Discovery listens on the real LAN interface, so it also works on machines with VPN or tunnel interfaces.</li>
+                <li><b>Connection banner</b> — the tool window shows which server is serving requests, and warns when the connection is interrupted or lost.</li>
+                <li><b>Automatic fallback and recovery</b> — if the server becomes unreachable the plugin switches back to the local model (configurable) and returns to the server once it answers again.</li>
+                <li><b>Resumable generations</b> — if the connection drops mid-generation the request is resumed with no lost or duplicated text; if the server cannot resume, it is restarted or re-run locally.</li>
+            </ul>
+
+            <h3>Agent outside the IDE</h3>
+            <ul>
+                <li>The agent now runs headless: a terminal agent (<code>llamatik</code>) and an Agent Client Protocol agent (<code>llamatik-acp</code>) for Zed, JetBrains, Neovim and other ACP editors. Edits and commands are always confirmed. Developed in the Llamatik Coding Agent repository.</li>
+                <li>The plugin now uses the published <code>agent-core</code> and <code>agent-backends</code> libraries. Behavior and UI are unchanged.</li>
+            </ul>
+
+            <h3>Fixes</h3>
+            <ul>
+                <li><b>Command-only tasks keep their answer</b> — "run the tests" now shows the model's answer instead of a generic "completed without a file change".</li>
+                <li><b>Edits keep the trailing newline</b> — no more "No newline at end of file" in every diff; new files end with a newline.</li>
+                <li><b>Questions keep their answer</b> — prose replies to questions are no longer replaced by a forced write pass, which now applies only to requests that ask for an edit.</li>
+                <li><b>No endless agent loop</b> — repeating the same read-only call can no longer run the agent forever.</li>
+                <li><b>Forced write pass hardening</b> — a tool call or empty reply can no longer become the content of an edit proposal.</li>
+                <li>Thinking is disabled on every agent round, as intended. In the Ask tab, a <code>&lt;/think&gt;</code> tag split across tokens no longer cuts off the reply.</li>
+                <li>Secret files at the project root (<code>.env</code>, <code>local.properties</code>, <code>secrets.json</code>, <code>*.keystore</code>) are hidden from the agent like those in subdirectories.</li>
+                <li><code>terminal_last_output</code> returns the most recent command's output instead of the slowest.</li>
+            </ul>
+
+            <h3>Library</h3>
+            <ul>
+                <li><b>Llamatik library 2.5.0</b> — handles CPUs without AVX2/FMA/F16C itself; the IDE, CLI and ACP agent share one local inference engine.</li>
+            </ul>
+
             <h2>1.10.0 — Open Access, Build Error Auto-Injection &amp; Model Improvements</h2>
 
             <h3>Free for Individuals — Organization Subscription</h3>

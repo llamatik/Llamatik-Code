@@ -17,8 +17,8 @@
         optional      – true = FREEMIUM: free tier works without a licence.
     -->
     <product-descriptor code="PLLAMATIKCODE"
-                        release-date="20261020"
-                        release-version="20261"
+                        release-date="20261201"
+                        release-version="20262"
                         optional="true"/>
 
     <description><![CDATA[
@@ -42,6 +42,7 @@
             <li><b>Build error auto-injection</b> – Paste a Gradle/KMP build log and the agent automatically reads the referenced source files before starting</li>
             <li><b>External Knowledge</b> – Let the agent search the web, read official docs, and research errors in real time, with citations</li>
             <li><b>Code Health Monitor</b> – Proactive background analysis that surfaces regression risks, complexity issues, and refactor opportunities before they become problems</li>
+            <li><b>Llamatik Server</b> – Optionally run the agent and chat on another device on your network, with automatic fallback to the local model and resumable generations</li>
         </ul>
 
         <br/>
@@ -61,8 +62,13 @@
 
         <br/>
 
+        <p><b>🖥️ Llamatik Server</b><br/>
+        Connect to a Llamatik server (for example the Llamatik app with <i>Share this device</i> on) under <b>Settings → Tools → Llamatik Code → Llamatik Server</b>, or scan your network for devices sharing a model. A banner shows which server is serving requests. If the server becomes unreachable the plugin switches back to your local model and returns when it answers again; a dropped connection mid-generation is resumed without lost or duplicated text.</p>
+
+        <br/>
+
         <p><b>🔒 Privacy-first</b><br/>
-        Your code is processed locally by default. No data is sent to external servers unless you explicitly configure an MCP server or enable External Knowledge searches. Secrets in tool arguments and environment variables are redacted from all logs and trace output.</p>
+        Your code is processed locally by default. No data is sent to external servers unless you explicitly configure an MCP server, connect a Llamatik server, or enable External Knowledge searches. Secrets in tool arguments and environment variables are redacted from all logs and trace output.</p>
 
         <br/>
 

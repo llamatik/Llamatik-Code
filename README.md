@@ -37,6 +37,8 @@ It works equally well for any JVM, Android, iOS, or general-purpose project — 
 - 🩺 **Code Health Monitor** — background analysis for regressions, complexity, and refactor opportunities
 - 🌐 **External Knowledge** — web search, docs research, and error analysis from inside the IDE with smart routing to kotlinlang.org, developer.android.com, and developer.apple.com
 - 🚀 **Autonomous Local Development** — mission-driven coding: plan → patch → verify → audit, entirely on-device
+- 🖥️ **Llamatik Server** *(2026.2.0+)* — optionally run inference on another device on your network (e.g. the Llamatik app with *Share this device* on), with automatic fallback to the local model
+- 💻 **Same agent outside the IDE** *(2026.2.0+)* — the agent is published as [`agent-core`](https://github.com/llamatik/Llamatik-Coding-Agent) and also powers a terminal CLI and an ACP agent
 
 ---
 
@@ -52,6 +54,13 @@ It works equally well for any JVM, Android, iOS, or general-purpose project — 
 - **Audit trail** — per-mission metadata log; accessible via the `enterprise_mission_audit` tool
 - **Inline completions** — local fill-in-the-middle suggestions as you type (opt-in, debounced)
 - **Context menu** — right-click any file or selection → **Llamatik Code → Autonomous Local Development**
+
+### 🖥️ Llamatik Server *(2026.2.0+)*
+- **Connect to a server** — *Settings → Tools → Llamatik Code → Llamatik Server*; agent and chat can use a remote model instead of the local one
+- **Scan the network** — lists devices that have *Share this device* on; select one to connect
+- **Connection banner** — shows which server is serving requests and warns when the connection is interrupted
+- **Automatic fallback and recovery** — switches back to the local model when the server is unreachable (configurable) and returns when it answers again
+- **Resumable generations** — a dropped connection resumes mid-generation without lost or duplicated text
 
 ### 💬 Agent & Chat
 - ✅ Docked **Llamatik Code** tool window with **Ask** and **Agent** modes
@@ -318,6 +327,8 @@ git clone https://github.com/llamatik/Llamatik-Teammate.git
 cd Llamatik-Teammate
 ./gradlew buildPlugin
 ```
+
+The agent itself comes from the published [`com.llamatik:agent-core`](https://central.sonatype.com/artifact/com.llamatik/agent-core) and `agent-backends` libraries (developed in [Llamatik-Coding-Agent](https://github.com/llamatik/Llamatik-Coding-Agent), which also hosts the CLI and ACP agent). Gradle downloads them from Maven Central; to try an unreleased build, publish it there with `publishToMavenLocal` and add `mavenLocal()` temporarily.
 
 The built plugin `.zip` is written to `build/distributions/`. Install it via **Settings → Plugins → Install Plugin from Disk**.
 
