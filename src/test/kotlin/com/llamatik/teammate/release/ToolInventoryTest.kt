@@ -9,16 +9,17 @@ import java.io.File
  *
  * Run via: ./gradlew toolContractTest
  *
- * Scans all *.kt files under src/main and agent-core/src/main for `override val name = "..."` declarations
- * and checks them against [EXPECTED_BUILTIN_TOOLS]. Fails if any expected tool name
- * is missing, catching accidental renames or removals before a Marketplace release.
+ * Scans all *.kt files under src/main for `override val name = "..."` declarations and checks them against
+ * [EXPECTED_BUILTIN_TOOLS] minus [LIBRARY_TOOLS]. Fails if any expected tool name is missing, catching accidental
+ * renames or removals before a Marketplace release. The portable tools ship in com.llamatik:agent-core, which
+ * pins their names in its own tests, so they are not source-scanned here.
  */
 class ToolInventoryTest {
 
     @Test
     fun allBuiltinToolsPresent() {
         val registered = discoverToolNamesFromSource()
-        val missing = EXPECTED_BUILTIN_TOOLS - registered
+        val missing = EXPECTED_BUILTIN_TOOLS - LIBRARY_TOOLS - registered
         val extra = registered - EXPECTED_BUILTIN_TOOLS
 
         if (missing.isNotEmpty()) {
@@ -69,8 +70,8 @@ class ToolInventoryTest {
     private fun discoverToolNamesFromSource(): Set<String> = discoverAllToolNameDeclarations().toSet()
 
     private fun discoverAllToolNameDeclarations(): List<String> {
-        // Portable tools live in :agent-core, IDE-only tools in the plugin.
-        val srcRoots = listOf(File("src/main/kotlin"), File("agent-core/src/main/kotlin")).filter { it.isDirectory }
+        // IDE-only tools live in the plugin; the portable ones come from the agent-core library.
+        val srcRoots = listOf(File("src/main/kotlin")).filter { it.isDirectory }
         if (srcRoots.isEmpty()) return emptyList()
 
         val pattern = Regex("""override val name[^=]*=\s*"([a-z][a-z0-9_]*)" """)
@@ -88,6 +89,14 @@ class ToolInventoryTest {
     }
 
     companion object {
+        /** Portable tools provided by the com.llamatik:agent-core library (not present as source here). */
+        val LIBRARY_TOOLS: Set<String> = setOf(
+            "list_files", "read_file", "search_code", "search_filenames",
+            "write_file", "create_file", "replace_in_file", "show_diff", "apply_patch",
+            "git_status", "git_diff", "git_changed_files", "git_branch", "git_commit_message_suggestion",
+            "terminal_allowed_commands", "terminal_run", "terminal_last_output",
+        )
+
         val EXPECTED_BUILTIN_TOOLS: Set<String> = setOf(
             // Core file tools
             "list_files",

@@ -25,6 +25,9 @@ plugins {
 group = "com.llamatik.teammate"
 version = "2026.1.1"
 
+// Version of the published com.llamatik:agent-core and agent-backends libraries.
+val agentVersion = "1.0.0"
+
 kotlin {
     jvmToolchain(21)
 }
@@ -46,16 +49,23 @@ dependencies {
         bundledPlugin("org.jetbrains.kotlin")
     }
 
-    implementation(project(":agent-core"))
-    // :backends must stay free of coroutines, ktor and serialization: the plugin runs on the IDE's own (older)
+    // Published from https://github.com/llamatik/Llamatik-Coding-Agent (also home of the CLI and ACP agent).
+    implementation("com.llamatik:agent-core:$agentVersion")
+    // agent-backends must stay free of coroutines, ktor and serialization: the plugin runs on the IDE's own (older)
     // copies, which the Llamatik network library cannot run on. RemoteBackendOnPlatformTest guards this.
-    implementation(project(":backends"))
+    implementation("com.llamatik:agent-backends:$agentVersion") {
+        // The IDE ships its own Gson; bundling a second copy risks classloader conflicts.
+        exclude(group = "com.google.code.gson", module = "gson")
+    }
     // JmDNS (server discovery) logs through SLF4J, which the IDE does not provide; keep its logging quiet.
     runtimeOnly("org.slf4j:slf4j-nop:2.0.16")
     implementation("com.llamatik:core:2.5.0")
     testImplementation("junit:junit:4.13.2")
-    testImplementation(testFixtures(project(":agent-core")))
-    testImplementation(testFixtures(project(":backends")))
+    testImplementation(testFixtures("com.llamatik:agent-core:$agentVersion"))
+    // The fixtures capability carries the Gradle project name (backends), not the artifactId (agent-backends).
+    testImplementation("com.llamatik:agent-backends:$agentVersion") {
+        capabilities { requireCapability("com.llamatik:backends-test-fixtures") }
+    }
 }
 
 intellijPlatform {
@@ -622,10 +632,10 @@ val releaseValidationReport by tasks.registering {
 }
 
 val releaseCheck by tasks.registering {
-    description = "Full pre-Marketplace release gate: agent-core tests (golden transcripts), tool contracts, agent workflows, and plugin verifier."
+    description = "Full pre-Marketplace release gate: tool contracts, agent workflows, and plugin verifier."
     group = "verification"
-    // The agent loop and its golden transcripts live in :agent-core; the CLI and ACP agent share it.
-    dependsOn(":agent-core:test", ":backends:test", ":cli:test", ":acp:test", toolContractTest, agentWorkflowTest, releaseValidationReport)
+    // The agent loop and its golden transcripts are tested in the Llamatik-Coding-Agent repo, which publishes them.
+    dependsOn(toolContractTest, agentWorkflowTest, releaseValidationReport)
 
     val includeModelSmoke = providers.gradleProperty("includeModelSmoke").orNull == "true"
     if (includeModelSmoke) {

@@ -9,7 +9,7 @@ The agent that powers Llamatik Code in IntelliJ also runs outside the IDE. It is
 | Terminal agent | `llamatik` | Working in a shell, scripts, CI, a headless box |
 | ACP agent | `llamatik-acp` | Zed, JetBrains AI Assistant, Neovim and any editor that speaks the [Agent Client Protocol](https://agentclientprotocol.com) |
 
-Build them with `./gradlew :cli:installDist :acp:installDist`. The launchers are created in
+They now live in https://github.com/llamatik/Llamatik-Coding-Agent. Build them there with `./gradlew :cli:installDist :acp:installDist`. The launchers are created in
 `cli/build/install/llamatik/bin/` and `acp/build/install/llamatik-acp/bin/` (Java 21 required).
 
 ## Choosing the model
