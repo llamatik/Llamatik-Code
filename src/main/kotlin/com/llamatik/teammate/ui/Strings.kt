@@ -338,6 +338,9 @@ object Strings {
         const val FLASH_ATTENTION_TOOLTIP = "Use Flash Attention kernel — reduces VRAM usage on supported hardware"
         const val GPU_LAYERS           = "GPU layers:"
         const val GPU_LAYERS_TOOLTIP   = "Number of model layers offloaded to the GPU: -1 = all, 0 = CPU only. Fewer layers use less GPU memory and leave the GPU free for the desktop and IDE, but run slower (the rest runs on the CPU). If the whole model barely fits in GPU memory, or the machine becomes unresponsive while generating, lower this."
+        const val AUTO_TUNE            = "Tune automatically for the model and this device (recommended)"
+        const val AUTO_TUNE_TOOLTIP    = "Chooses context size, batch size, GPU layers, flash attention and threads from the loaded model's size and this machine's memory, so you don't have to change them when you switch models. Max tokens is only capped. Turn off to set them by hand."
+        const val AUTO_TUNE_NO_MODEL   = "<html><span style='color:gray; font-size:90%;'>Choose a model to see what is used. Until then the values below apply.</span></html>"
         const val RESET_DEFAULTS       = "Reset to defaults"
     }
 

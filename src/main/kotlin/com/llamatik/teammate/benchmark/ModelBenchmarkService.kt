@@ -15,6 +15,7 @@ import com.llamatik.agent.core.backend.SessionTag
 import com.llamatik.teammate.llamatik.LlamatikBackendService
 import com.llamatik.agent.core.model.ChatMessage
 import com.llamatik.agent.core.model.ChatRole
+import com.llamatik.teammate.settings.InferenceTuning
 import com.llamatik.teammate.settings.LlamatikAppSettings
 import com.llamatik.teammate.util.PluginLogger
 import java.util.concurrent.atomic.AtomicBoolean
@@ -65,16 +66,17 @@ class ModelBenchmarkService : PersistentStateComponent<ModelBenchmarkService.Sta
     ) {
         val settings = service<LlamatikAppSettings>().data()
         val backend = service<LlamatikBackendService>()
+        val tuned = InferenceTuning.effective(settings.copy(modelPath = modelPath))
         val config = BackendConfig(
             modelIdOrPath = modelPath,
             temperature = settings.temperature,
             maxTokens = 128,
-            contextLength = settings.contextSize,
-            numThreads = settings.numThreads,
+            contextLength = tuned.contextSize,
+            numThreads = tuned.numThreads,
             useMmap = settings.useMmap,
-            flashAttention = settings.flashAttention,
-            batchSize = settings.batchSize,
-            gpuLayers = settings.gpuLayers,
+            flashAttention = tuned.flashAttention,
+            batchSize = tuned.batchSize,
+            gpuLayers = tuned.gpuLayers,
             localOnly = true,
         )
         ApplicationManager.getApplication().executeOnPooledThread {

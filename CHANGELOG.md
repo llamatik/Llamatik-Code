@@ -3,6 +3,7 @@
 ## [2026.2.0] - 2026-12-01
 
 ### Added
+- **Automatic inference tuning** (on by default) — context size, batch size, GPU layers, flash attention and threads are now chosen from the loaded model's size and your machine's memory, so nothing needs changing when you switch models. *Settings → Llamatik Code → Inference* shows what was chosen and why; untick *Tune automatically* to set them by hand. Max tokens is only capped. The resource mode still limits CPU threads.
 - **GPU layers setting** — *Settings → Llamatik Code → Inference* now takes a number of layers to offload (-1 = all, 0 = CPU only) instead of an on/off checkbox. Offloading fewer layers lowers GPU memory use and keeps the desktop responsive when a large model barely fits on the GPU. Existing settings carry over unchanged.
 - **Scan the network for Llamatik servers** — Settings → Llamatik Server → *Scan network* lists the devices that have *Share this device* on (like the Llamatik app); select one to connect. The CLI has `--discover`. Discovery listens on the real LAN interface instead of whichever one the mDNS library picks, which on machines with VPN/tunnel interfaces found nothing.
 - **Connect to a Llamatik server** — new *Settings → Tools → Llamatik Code → Llamatik Server* page. The agent and chat can run inference on a Llamatik server (e.g. the Llamatik app with *Share this device* on) instead of the local model. Supports per-device approval, shows the server's loaded model and capabilities (text / vision / image / audio).

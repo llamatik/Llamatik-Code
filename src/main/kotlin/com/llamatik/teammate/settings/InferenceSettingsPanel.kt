@@ -37,6 +37,12 @@ class InferenceSettingsPanel {
         it.add(resourceBalancedRadio); it.add(resourceLowRadio); it.add(resourceFullRadio)
     }
 
+    val autoTuneCheck = JBCheckBox(Strings.Inference.AUTO_TUNE).apply {
+        addActionListener { refreshAutoTune() }
+    }
+    private val autoTuneNotes = JBLabel("")
+    private var shownState: LlamatikAppSettings.State? = null
+
     val contextSizeSpinner = JSpinner(SpinnerNumberModel(16384, 512, 131072, 512))
     val batchSizeSpinner   = JSpinner(SpinnerNumberModel(2048, 64, 65536, 64))
     val flashAttentionCheck = JBCheckBox(Strings.Inference.FLASH_ATTENTION)
@@ -70,6 +76,9 @@ class InferenceSettingsPanel {
 
         formBuilder
             .addLabeledComponent(JBLabel(Strings.Inference.SECTION_CONTEXT), proSectionRight)
+            .addComponent(autoTuneCheck)
+            .addTooltip(Strings.Inference.AUTO_TUNE_TOOLTIP)
+            .addComponent(autoTuneNotes)
             .addLabeledComponent(JBLabel(Strings.Inference.CONTEXT_SIZE), contextSizeSpinner)
             .addTooltip(Strings.Inference.CONTEXT_SIZE_TOOLTIP)
             .addLabeledComponent(JBLabel(Strings.Inference.BATCH_SIZE), batchSizeSpinner)
@@ -88,6 +97,8 @@ class InferenceSettingsPanel {
     }
 
     fun loadFrom(s: LlamatikAppSettings.State) {
+        shownState = s
+        autoTuneCheck.isSelected       = s.autoTune
         temperatureSpinner.value       = s.temperature
         maxTokensSpinner.value         = minOf(s.maxTokens, maxTokensMax)
         contextSizeSpinner.value       = s.contextSize
@@ -101,6 +112,27 @@ class InferenceSettingsPanel {
             "FULL" -> resourceFullRadio.isSelected     = true
             else   -> resourceBalancedRadio.isSelected = true
         }
+        refreshAutoTune()
+    }
+
+    /** Greys out the settings the tuner decides and says what it chose for the current model. */
+    private fun refreshAutoTune() {
+        val manual = !autoTuneCheck.isSelected
+        listOf(numThreadsSpinner, contextSizeSpinner, batchSizeSpinner, flashAttentionCheck, gpuLayersSpinner)
+            .forEach { it.isEnabled = manual }
+        val state = shownState
+        val text = when {
+            manual -> ""
+            state == null || state.modelPath.isBlank() -> Strings.Inference.AUTO_TUNE_NO_MODEL
+            else -> {
+                val e = InferenceTuning.effective(state.copy(autoTune = true))
+                if (!e.tuned) Strings.Inference.AUTO_TUNE_NO_MODEL
+                else "<html><span style='color:gray; font-size:90%;'>" +
+                    e.notes.joinToString("<br>") { it.replace("<", "&lt;") } + "</span></html>"
+            }
+        }
+        autoTuneNotes.text = text
+        autoTuneNotes.isVisible = text.isNotEmpty()
     }
 
     fun applyTo(s: LlamatikAppSettings.State) {
@@ -113,6 +145,7 @@ class InferenceSettingsPanel {
         s.numThreads     = (numThreadsSpinner.value as Number).toInt()
         s.useMmap        = useMmapCheck.isSelected
         s.resourceMode   = selectedResourceMode()
+        s.autoTune       = autoTuneCheck.isSelected
     }
 
     fun isModified(s: LlamatikAppSettings.State): Boolean =
@@ -124,6 +157,7 @@ class InferenceSettingsPanel {
         flashAttentionCheck.isSelected                  != s.flashAttention ||
         (gpuLayersSpinner.value as Number).toInt()      != s.gpuLayers   ||
         (contextSizeSpinner.value as Number).toInt()    != s.contextSize ||
+        autoTuneCheck.isSelected                        != s.autoTune ||
         selectedResourceMode()                          != s.resourceMode
 
     private fun resetToDefaults() {
@@ -137,6 +171,8 @@ class InferenceSettingsPanel {
         gpuLayersSpinner.value         = d.gpuLayers
         contextSizeSpinner.value       = d.contextSize
         resourceBalancedRadio.isSelected = true
+        autoTuneCheck.isSelected       = d.autoTune
+        refreshAutoTune()
     }
 
     private fun selectedResourceMode(): String = when {

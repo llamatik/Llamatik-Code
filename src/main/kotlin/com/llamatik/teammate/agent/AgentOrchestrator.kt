@@ -23,6 +23,7 @@ import com.llamatik.agent.core.model.ChatSession
 import com.llamatik.agent.core.model.EditProposal
 import com.llamatik.agent.core.tools.ToolCallParser
 import com.llamatik.teammate.infrastructure.InferenceThreads
+import com.llamatik.teammate.settings.InferenceTuning
 import com.llamatik.teammate.ide.IdeAgentEnvironment
 import com.llamatik.teammate.ide.IdePromptSources
 import com.llamatik.teammate.llamatik.MultimodalBackendService
@@ -118,17 +119,18 @@ class AgentOrchestrator(private val project: Project) {
      */
     private fun backendConfig(): BackendConfig {
         val settings = service<LlamatikAppSettings>().data()
-        val effectiveThreads = InferenceThreads.effective(settings.resourceMode, settings.numThreads, InferenceThreads.physicalCores())
+        val tuned = InferenceTuning.effective(settings)
+        val effectiveThreads = InferenceThreads.effective(settings.resourceMode, tuned.numThreads, InferenceThreads.physicalCores())
         return BackendConfig(
             modelIdOrPath = settings.modelPath.ifBlank { settings.modelIdentifier },
             temperature = settings.temperature,
-            maxTokens = settings.maxTokens,
-            contextLength = settings.contextSize,
+            maxTokens = tuned.maxTokens,
+            contextLength = tuned.contextSize,
             numThreads = effectiveThreads,
             useMmap = settings.useMmap,
-            flashAttention = settings.flashAttention,
-            batchSize = settings.batchSize,
-            gpuLayers = settings.gpuLayers,
+            flashAttention = tuned.flashAttention,
+            batchSize = tuned.batchSize,
+            gpuLayers = tuned.gpuLayers,
             localOnly = settings.localOnly,
         )
     }
@@ -170,7 +172,7 @@ class AgentOrchestrator(private val project: Project) {
         val memErr = multimodalBackend.checkCombinedMemoryHeadroom(
             vlmModelPath = settings.modelPath,
             textModelPath = settings.modelPath,
-            textContextLength = settings.contextSize,
+            textContextLength = InferenceTuning.effective(settings).contextSize,
         )
         if (memErr != null) {
             onError(memErr)

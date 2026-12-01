@@ -39,7 +39,7 @@ class ModelCapabilityService {
         val settings = service<LlamatikAppSettings>().data()
         val modelId = settings.modelPath.substringAfterLast('/').lowercase()
             .ifBlank { settings.modelIdentifier.lowercase() }
-        val contextSize = settings.contextSize
+        val contextSize = com.llamatik.teammate.settings.InferenceTuning.effective(settings).contextSize
         val complexity = estimateComplexity(prompt, fileCount)
 
         // Context too small
