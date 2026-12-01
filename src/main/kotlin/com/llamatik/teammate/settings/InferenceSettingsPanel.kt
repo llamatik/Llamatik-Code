@@ -40,7 +40,7 @@ class InferenceSettingsPanel {
     val contextSizeSpinner = JSpinner(SpinnerNumberModel(16384, 512, 131072, 512))
     val batchSizeSpinner   = JSpinner(SpinnerNumberModel(2048, 64, 65536, 64))
     val flashAttentionCheck = JBCheckBox(Strings.Inference.FLASH_ATTENTION)
-    val gpuOffloadCheck     = JBCheckBox(Strings.Inference.GPU_LAYERS)
+    val gpuLayersSpinner    = JSpinner(SpinnerNumberModel(-1, -1, 999, 1))
 
     val panel: JPanel by lazy {
         val resetButton = JButton(Strings.Inference.RESET_DEFAULTS).apply {
@@ -76,7 +76,7 @@ class InferenceSettingsPanel {
             .addTooltip(Strings.Inference.BATCH_SIZE_TOOLTIP)
             .addComponent(flashAttentionCheck)
             .addTooltip(Strings.Inference.FLASH_ATTENTION_TOOLTIP)
-            .addComponent(gpuOffloadCheck)
+            .addLabeledComponent(JBLabel(Strings.Inference.GPU_LAYERS), gpuLayersSpinner)
             .addTooltip(Strings.Inference.GPU_LAYERS_TOOLTIP)
             .addSeparator()
             .addComponent(resetButton)
@@ -95,7 +95,7 @@ class InferenceSettingsPanel {
         numThreadsSpinner.value        = s.numThreads
         useMmapCheck.isSelected        = s.useMmap
         flashAttentionCheck.isSelected = s.flashAttention
-        gpuOffloadCheck.isSelected     = s.gpuLayers != 0
+        gpuLayersSpinner.value         = s.gpuLayers
         when (s.resourceMode) {
             "LOW"  -> resourceLowRadio.isSelected      = true
             "FULL" -> resourceFullRadio.isSelected     = true
@@ -108,7 +108,7 @@ class InferenceSettingsPanel {
         s.maxTokens      = (maxTokensSpinner.value as Number).toInt()
         s.batchSize      = (batchSizeSpinner.value as Number).toInt()
         s.flashAttention = flashAttentionCheck.isSelected
-        s.gpuLayers      = if (gpuOffloadCheck.isSelected) -1 else 0
+        s.gpuLayers      = (gpuLayersSpinner.value as Number).toInt()
         s.contextSize    = (contextSizeSpinner.value as Number).toInt()
         s.numThreads     = (numThreadsSpinner.value as Number).toInt()
         s.useMmap        = useMmapCheck.isSelected
@@ -122,7 +122,7 @@ class InferenceSettingsPanel {
         useMmapCheck.isSelected                         != s.useMmap     ||
         (batchSizeSpinner.value as Number).toInt()      != s.batchSize   ||
         flashAttentionCheck.isSelected                  != s.flashAttention ||
-        gpuOffloadCheck.isSelected                      != (s.gpuLayers != 0) ||
+        (gpuLayersSpinner.value as Number).toInt()      != s.gpuLayers   ||
         (contextSizeSpinner.value as Number).toInt()    != s.contextSize ||
         selectedResourceMode()                          != s.resourceMode
 
@@ -134,7 +134,7 @@ class InferenceSettingsPanel {
         useMmapCheck.isSelected        = d.useMmap
         batchSizeSpinner.value         = d.batchSize
         flashAttentionCheck.isSelected = d.flashAttention
-        gpuOffloadCheck.isSelected     = d.gpuLayers != 0
+        gpuLayersSpinner.value         = d.gpuLayers
         contextSizeSpinner.value       = d.contextSize
         resourceBalancedRadio.isSelected = true
     }

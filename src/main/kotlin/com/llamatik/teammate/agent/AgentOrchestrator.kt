@@ -22,6 +22,7 @@ import com.llamatik.agent.core.model.ChatRole
 import com.llamatik.agent.core.model.ChatSession
 import com.llamatik.agent.core.model.EditProposal
 import com.llamatik.agent.core.tools.ToolCallParser
+import com.llamatik.teammate.infrastructure.InferenceThreads
 import com.llamatik.teammate.ide.IdeAgentEnvironment
 import com.llamatik.teammate.ide.IdePromptSources
 import com.llamatik.teammate.llamatik.MultimodalBackendService
@@ -112,21 +113,12 @@ class AgentOrchestrator(private val project: Project) {
     }
 
     /**
-     * Inference settings as a backend config.
-     *
-     * Resource mode thread cap:
-     *   FULL     → use exactly the user's numThreads setting (no cap)
-     *   BALANCED → cap at half the physical cores so the IDE stays responsive
-     *   LOW      → cap at 1/4 cores (min 1); threads already run at MIN_PRIORITY via executor
+     * Inference settings as a backend config. The resource mode caps CPU threads only
+     * (see [InferenceThreads.effective]); GPU layers are passed through as configured.
      */
     private fun backendConfig(): BackendConfig {
         val settings = service<LlamatikAppSettings>().data()
-        val physicalCores = Runtime.getRuntime().availableProcessors()
-        val effectiveThreads = when (settings.resourceMode) {
-            "FULL" -> settings.numThreads
-            "LOW"  -> maxOf(1, physicalCores / 4)
-            else   -> maxOf(1, minOf(settings.numThreads, physicalCores / 2)) // BALANCED
-        }
+        val effectiveThreads = InferenceThreads.effective(settings.resourceMode, settings.numThreads, InferenceThreads.physicalCores())
         return BackendConfig(
             modelIdOrPath = settings.modelPath.ifBlank { settings.modelIdentifier },
             temperature = settings.temperature,
