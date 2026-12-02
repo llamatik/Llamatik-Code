@@ -212,7 +212,7 @@ class DiagnosticsService(private val project: Project) {
 
     private fun checkGpuLayers(): DiagnosticCheck {
         val s = service<LlamatikAppSettings>().data()
-        val gpuLayers = s.gpuLayers
+        val gpuLayers = com.llamatik.teammate.settings.InferenceTuning.effective(s).gpuLayers
         return when {
             gpuLayers == 0 -> DiagnosticCheck(
                 "GPU acceleration", CheckStatus.WARN,
@@ -228,7 +228,7 @@ class DiagnosticsService(private val project: Project) {
     }
 
     private fun checkSettings(): DiagnosticCheck {
-        val s = service<LlamatikAppSettings>().data()
+        val s = com.llamatik.teammate.settings.InferenceTuning.effective(service<LlamatikAppSettings>().data())
         val issues = mutableListOf<String>()
         if (s.contextSize < 512) issues += "contextSize=${s.contextSize} (min 512)"
         if (s.batchSize > s.contextSize) issues += "batchSize(${s.batchSize}) > contextSize(${s.contextSize})"

@@ -1,12 +1,14 @@
 package com.llamatik.teammate.server
 
+import com.llamatik.agent.backends.remote.RemoteBackend
+import com.llamatik.agent.backends.remote.ServerUnavailableException
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.thisLogger
-import com.llamatik.teammate.backend.AssistantBackend
-import com.llamatik.teammate.backend.GenerationCallbacks
-import com.llamatik.teammate.backend.GenerationHandle
-import com.llamatik.teammate.backend.GenerationRequest
+import com.llamatik.agent.core.backend.AssistantBackend
+import com.llamatik.agent.core.backend.GenerationCallbacks
+import com.llamatik.agent.core.backend.GenerationHandle
+import com.llamatik.agent.core.backend.GenerationRequest
 import com.llamatik.teammate.llamatik.LlamatikBackendService
 import com.llamatik.teammate.settings.LlamatikAppSettings
 import java.util.concurrent.atomic.AtomicBoolean
@@ -26,7 +28,7 @@ class LlamatikRouter : AssistantBackend {
     private val logger = thisLogger()
     private val local: LlamatikBackendService get() = service()
     private val connection: ServerConnectionService get() = service()
-    private val remote by lazy { RemoteBackendService(connection) }
+    private val remote by lazy { RemoteBackend(connection) }
 
     private fun localAvailable(): Boolean = service<LlamatikAppSettings>().data().modelPath.isNotBlank()
 

@@ -16,6 +16,8 @@ class LlamatikAppSettings : PersistentStateComponent<LlamatikAppSettings.State> 
         var modelIdentifier: String = "",
         var temperature: Double = 0.7,
         var maxTokens: Int = 8192,
+        /** Pick context, batch, GPU layers, flash attention and threads for the loaded model and this machine. */
+        var autoTune: Boolean = true,
         var contextSize: Int = 16384,
         var numThreads: Int = maxOf(1, Runtime.getRuntime().availableProcessors() / 2),
         var resourceMode: String = "BALANCED",
